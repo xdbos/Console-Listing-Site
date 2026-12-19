@@ -22,6 +22,8 @@ Skelbiu, Pigu, Gameroom and Kinect refuse GitHub's servers, so their prices are 
 npm run publish-prices
 ```
 
+On Windows, `Update prices.exe` does the same with a double-click. It is built from [update-prices.cs](update-prices.cs), and must stay in this folder.
+
 The site shows a notice when a store's prices are over a day old.
 
 ## Run it on your computer
