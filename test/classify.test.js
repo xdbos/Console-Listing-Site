@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classify, flags, parseAge, parsePrice, scoreDeals } from '../lib/classify.js';
+import { mergeStores } from '../lib/merge.js';
 import { isAllowed, parseRobots } from '../lib/fetcher.js';
 import { parseElesen, parseGameroom, parseSkelbiu, parseSkytech, parseZaidimuBaze } from '../lib/adapters.js';
 
@@ -139,4 +140,14 @@ test('Gameroom markup', () => {
 test('Žaidimų bazė markup', () => {
   const [i] = parseZaidimuBaze('<article class="product-miniature js-product-miniature" data-id-product="2977"><picture> <img src="https://www.zaidimubaze.lt/1.jpg"/></picture><h2 class="h3 product-title"><a href="https://www.zaidimubaze.lt/a.html" content="x">Konsolė Sony PlayStation 5 (PS5) NAUDOTA</a></h2><span class="price" aria-label="Kaina"> 840,00 € </span></article>');
   assert.deepEqual([i.key, i.price, i.condition], ['2977', 840, 'used']);
+});
+
+test('merging keeps the newest copy of each store', () => {
+  const l = (store, id) => ({ id, store, model: 'ps5', price: 500 });
+  const base = { updatedAt: '2026-01-02', stores: { a: { checkedAt: '2026-01-02' }, b: { ok: false } }, listings: [l('a', 'a-new')] };
+  const other = { updatedAt: '2026-01-01', stores: { a: { checkedAt: '2026-01-01' }, b: { ok: true, checkedAt: '2026-01-01' } }, listings: [l('a', 'a-old'), l('b', 'b1')] };
+  const out = mergeStores(base, other);
+  assert.deepEqual(out.listings.map((x) => x.id), ['a-new', 'b1']);
+  assert.equal(out.stores.b.ok, true);
+  assert.equal(out.updatedAt, '2026-01-02');
 });

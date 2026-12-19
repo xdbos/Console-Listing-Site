@@ -181,7 +181,11 @@ function renderStatus() {
   $('refresh').disabled = Boolean(data.refreshing);
   $('refresh').textContent = data.refreshing ? 'Checking prices…' : 'Check prices now';
   const failed = data.stores.filter((s) => data.storeStatus[s.id]?.ok === false).map((s) => s.name);
-  if (failed.length) notice(`Could not check ${failed.join(', ')} last time, so those prices may be older.`);
+  const old = data.stores
+    .filter((s) => Date.now() - Date.parse(data.storeStatus[s.id]?.checkedAt) > 24 * 36e5)
+    .map((s) => `${s.name} (${ago(data.storeStatus[s.id].checkedAt)})`);
+  if (old.length) notice(`Some prices are older. Last checked: ${old.join(', ')}.`);
+  else if (failed.length) notice(`Could not check ${failed.join(', ')} last time, so those prices may be older.`);
 }
 function notice(text) {
   $('notice').textContent = text ?? '';

@@ -14,7 +14,15 @@ This project is not affiliated with any of these stores. Listings, photos and tr
 
 ## How it is hosted
 
-A GitHub Actions pipeline ([site.yml](.github/workflows/site.yml)) runs the tests, checks the stores every 6 hours and publishes the site to GitHub Pages. To check prices right away, open **Actions**, choose **Check prices and publish**, then **Run workflow**.
+A GitHub Actions pipeline ([site.yml](.github/workflows/site.yml)) runs the tests, checks Žaiskit, Elesen, Skytech and Žaidimų bazė every 6 hours and publishes the site to GitHub Pages. To check prices right away, open **Actions**, choose **Check prices and publish**, then **Run workflow**.
+
+Skelbiu, Pigu, Gameroom and Kinect refuse GitHub's servers, so their prices are sent from a home computer (needs git and the GitHub CLI, signed in):
+
+```
+npm run publish-prices
+```
+
+The site shows a notice when a store's prices are over a day old.
 
 ## Run it on your computer
 

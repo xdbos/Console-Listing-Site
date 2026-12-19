@@ -9,6 +9,7 @@
     "start": "node server.js",
     "collect": "node collect.js",
     "build": "node build.js",
+    "publish-prices": "node publish.js",
     "test": "node --test"
   }
 }

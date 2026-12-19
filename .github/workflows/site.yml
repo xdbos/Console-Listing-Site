@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Skelbiu, Pigu, Gameroom and Kinect refuse GitHub's servers, so they are not
+  # asked here. Their prices come from a home computer: npm run publish-prices
+  STORES: zaiskit elesen skytech zaidimubaze
+
 # Never read the stores twice at once.
 concurrency:
   group: site
@@ -38,9 +43,16 @@ jobs:
         continue-on-error: true # one failing store must not stop the rest
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ -f data/listings.json ]; then
-            node collect.js --offline
+            node collect.js --offline $STORES
           else
-            node collect.js
+            node collect.js $STORES
+          fi
+
+      - name: Add prices sent from a home computer
+        run: |
+          if git fetch --depth 1 origin prices; then
+            git show FETCH_HEAD:listings.json > "$RUNNER_TEMP/home.json"
+            node merge.js "$RUNNER_TEMP/home.json"
           fi
 
       - run: npm run build
