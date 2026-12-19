@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '17 */6 * * *' # every 6 hours (UTC)
   workflow_dispatch:
+    inputs:
+      collect:
+        description: Check the stores now
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -38,11 +43,14 @@ jobs:
           key: data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: data-
 
-      # A code change only re-sorts saved items, so pushes don't burden the stores.
+      # Code changes and prices from home only re-sort saved items, so they
+      # don't burden the stores.
       - name: Collect prices
         continue-on-error: true # one failing store must not stop the rest
+        env:
+          COLLECT: ${{ github.event_name == 'schedule' || inputs.collect == true }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ -f data/listings.json ]; then
+          if [ "$COLLECT" = "false" ] && [ -f data/listings.json ]; then
             node collect.js --offline $STORES
           else
             node collect.js $STORES
