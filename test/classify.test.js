@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, flags, parseAge, parsePrice, scoreDeals } from '../lib/classify.js';
+import { classify, flags, looksIncomplete, parseAge, parsePrice, scoreDeals } from '../lib/classify.js';
 import { mergeStores } from '../lib/merge.js';
 import { isAllowed, parseRobots } from '../lib/fetcher.js';
 import { parseElesen, parseGameroom, parseSkelbiu, parseSkytech, parseZaidimuBaze } from '../lib/adapters.js';
@@ -150,4 +150,11 @@ test('merging keeps the newest copy of each store', () => {
   assert.deepEqual(out.listings.map((x) => x.id), ['a-new', 'b1']);
   assert.equal(out.stores.b.ok, true);
   assert.equal(out.updatedAt, '2026-01-02');
+});
+
+test('a sudden drop is treated as a bad read, but not forever', () => {
+  assert.equal(looksIncomplete(7, 31), true);
+  assert.equal(looksIncomplete(7, 31, 2), false);
+  assert.equal(looksIncomplete(25, 31), false);
+  assert.equal(looksIncomplete(3, 9), false);
 });

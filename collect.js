@@ -5,7 +5,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ADAPTERS } from './lib/adapters.js';
-import { classify, flags, scoreDeals } from './lib/classify.js';
+import { classify, flags, looksIncomplete, scoreDeals } from './lib/classify.js';
 import { siteFetcher } from './lib/fetcher.js';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
@@ -58,6 +58,15 @@ export async function collect(only = [], { offline = false } = {}) {
 
   const results = await Promise.all(adapters.map((a) => readStore(a, offline)));
   const now = new Date().toISOString();
+  for (const r of results) {
+    if (!r.ok || r.offline) continue;
+    const count = new Set(r.items.filter((i) => classify(i).model).map((i) => i.key)).size;
+    const before = previous.listings.filter((l) => l.store === r.id).length;
+    const lowReads = previous.stores[r.id]?.lowReads ?? 0;
+    if (looksIncomplete(count, before, lowReads)) {
+      Object.assign(r, { ok: false, lowReads: lowReads + 1, error: `only ${count} consoles, was ${before}; keeping the earlier ones` });
+    }
+  }
   const stores = { ...previous.stores };
   const rejected = [];
   // Stores that were skipped or failed keep their last known listings.
@@ -66,7 +75,7 @@ export async function collect(only = [], { offline = false } = {}) {
 
   for (const r of results) {
     if (!r.ok) {
-      stores[r.id] = { ...stores[r.id], ok: false, error: r.error };
+      stores[r.id] = { ...stores[r.id], ok: false, error: r.error, ...(r.lowReads && { lowReads: r.lowReads }) };
       console.log(`${r.id}: FAILED, ${r.error}`);
       continue;
     }
