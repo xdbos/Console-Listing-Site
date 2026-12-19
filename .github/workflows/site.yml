@@ -1,0 +1,63 @@
+name: Check prices and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *' # every 6 hours (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never read the stores twice at once.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+
+      # Keeps price history, and each store's last good listings, between runs.
+      - uses: actions/cache@v6
+        with:
+          path: data
+          key: data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-
+
+      # A code change only re-sorts saved items, so pushes don't burden the stores.
+      - name: Collect prices
+        continue-on-error: true # one failing store must not stop the rest
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -f data/listings.json ]; then
+            node collect.js --offline
+          else
+            node collect.js
+          fi
+
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

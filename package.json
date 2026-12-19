@@ -1,0 +1,14 @@
+{
+  "name": "console-listing-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tracks console prices across Lithuanian stores and classifieds.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "collect": "node collect.js",
+    "build": "node build.js",
+    "test": "node --test"
+  }
+}
