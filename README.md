@@ -22,12 +22,6 @@ Skelbiu, Pigu, Gameroom and Kinect refuse GitHub's servers, so their prices are 
 npm run publish-prices
 ```
 
-On Windows this can run by itself as a scheduled task named **Console Listing Site prices**. It writes its result to `data/publish.log`. To remove it, run this in PowerShell:
-
-```
-Unregister-ScheduledTask -TaskName 'Console Listing Site prices'
-```
-
 The site shows a notice when a store's prices are over a day old.
 
 ## Run it on your computer
